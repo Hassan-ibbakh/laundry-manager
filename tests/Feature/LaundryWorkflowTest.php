@@ -9,6 +9,7 @@ use App\Models\Order;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class LaundryWorkflowTest extends TestCase
@@ -138,6 +139,32 @@ class LaundryWorkflowTest extends TestCase
         $this->assertStringStartsWith('https://wa.me/212655555555?text=', $response->headers->get('Location'));
     }
 
+    public static function moroccanPhoneFormats(): array
+    {
+        return [
+            'international avec + et tirets' => ['+212 633-220047', '212633220047'],
+            'local 06'                       => ['0633220047', '212633220047'],
+            'local avec espaces'             => ['06 33 22 00 47', '212633220047'],
+            'préfixe 00'                     => ['00212633220047', '212633220047'],
+            '+212 suivi du 0 local'          => ['+212 0633220047', '212633220047'],
+            'sans +'                         => ['212633220047', '212633220047'],
+            'local 07'                       => ['0712345678', '212712345678'],
+        ];
+    }
+
+    #[DataProvider('moroccanPhoneFormats')]
+    public function test_whatsapp_link_uses_international_moroccan_number(string $phone, string $expected): void
+    {
+        $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Client', 'phone' => $phone]);
+        $order = $this->makeOrder($client, [['service' => 'تصبين', 'quantity' => 1]]);
+
+        $location = $this->actingAsLaundry()
+            ->get(route('laundry.orders.whatsapp', $order->id))
+            ->headers->get('Location');
+
+        $this->assertStringStartsWith("https://wa.me/{$expected}?text=", $location);
+    }
+
     public function test_whatsapp_is_refused_when_client_has_no_phone(): void
     {
         $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Sans tel', 'phone' => null]);
@@ -193,6 +220,30 @@ class LaundryWorkflowTest extends TestCase
         $this->assertNull($order->client->phone);
         $this->assertEquals(100, (float) $order->price); // 2×15 + 3.5×20
         $this->assertCount(2, $order->items);
+    }
+
+    public function test_invalid_order_shows_arabic_messages_not_translation_keys(): void
+    {
+        $this->actingAsLaundry()
+            ->from(route('laundry.orders.create'))
+            ->post(route('laundry.orders.store'), [
+                'client_name'       => 'Test',
+                'received_at'       => now()->toDateString(),
+                'payment_status'    => 'unpaid',
+                'delivery_required' => 0,
+                'items'             => json_encode([
+                    ['service' => ['خدمة غير موجودة'], 'type' => 'قميص', 'quantity' => 0, 'unit_price' => 15],
+                ]),
+            ])
+            ->assertRedirect(route('laundry.orders.create'));
+
+        $messages = session('errors')->all();
+
+        $this->assertContains('الخدمة غير صحيحة.', $messages);
+        $this->assertContains('العدد يجب أن يكون أكبر من صفر.', $messages);
+        foreach ($messages as $message) {
+            $this->assertStringStartsNotWith('validation.', $message);
+        }
     }
 
     // ─── Admin ───────────────────────────────────────────────

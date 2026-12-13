@@ -31,7 +31,7 @@
     </header>
 
     <a
-        href="https://wa.me/212633220045"
+        href="https://wa.me/212633220047"
         target="_blank"
         rel="noopener noreferrer"
         class="fixed bottom-6 right-6 z-50 bg-green-500 text-white p-4 rounded-full shadow-2xl hover:bg-green-600 transition-all hover:scale-110 active:scale-95 flex items-center gap-3"
@@ -52,7 +52,7 @@
                 </p>
                 <div class="flex flex-wrap gap-4 justify-start">
                     <a
-                        href="https://wa.me/212633220045?text=السلام%20عليكم،%20أريد%20طلب%20عرض%20نظام%20Nadif"
+                        href="https://wa.me/212633220047?text=السلام%20عليكم،%20أريد%20طلب%20عرض%20نظام%20Nadif"
                         target="_blank"
                         class="px-8 py-3.5 rounded-xl font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-200 text-lg transition-all duration-300 transform hover:-translate-y-0.5"
                     >
@@ -331,7 +331,7 @@
                     </div>
 
                     <a
-                        href="https://wa.me/212633220045?text=أريد%20الاشتراك%20في%20Nadif%20فقط"
+                        href="https://wa.me/212633220047?text=أريد%20الاشتراك%20في%20Nadif%20فقط"
                         target="_blank"
                         class="w-full py-4 text-center rounded-xl font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-lg text-lg block transition"
                     >
@@ -401,7 +401,7 @@
                     </div>
 
                     <a
-                        href="https://wa.me/212633220045?text=أريد%20الاشتراك%20في%20Nadif%20مع%20التجهيز"
+                        href="https://wa.me/212633220047?text=أريد%20الاشتراك%20في%20Nadif%20مع%20التجهيز"
                         target="_blank"
                         class="w-full py-4 text-center rounded-xl font-bold bg-white text-blue-600 hover:bg-blue-50 shadow-md text-lg block transition"
                     >
@@ -489,7 +489,7 @@
                 <h5 class="font-bold text-lg mb-6">تواصل معنا</h5>
                 <ul class="space-y-4 text-gray-400">
                     <li class="flex items-center justify-end gap-3 font-bold text-white">
-                        <span dir="ltr">+212 633 220 045</span>
+                        <span dir="ltr">+212 633 220 047</span>
                         <i data-lucide="phone" class="w-5 h-5 text-blue-400"></i>
                     </li>
                     <li class="flex items-center justify-end gap-3">
@@ -514,7 +514,7 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                         </a>
                         <a
-                            href="https://wa.me/212633220045"
+                            href="https://wa.me/212633220047"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-green-600 transition-colors text-white"

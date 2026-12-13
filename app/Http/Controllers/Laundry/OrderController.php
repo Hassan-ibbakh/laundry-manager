@@ -135,16 +135,42 @@ class OrderController extends Controller
                 'items.required' => 'الرجاء إضافة قطعة واحدة على الأقل.',
                 'items.min' => 'الرجاء إضافة قطعة واحدة على الأقل.',
                 'items.array' => 'صيغة الأغراض غير صحيحة.',
+                'items.max' => 'لا يمكن إضافة أكثر من 100 قطعة في طلب واحد.',
                 'items.*.service.required' => 'الخدمة مطلوبة لكل قطعة.',
-                'items.*.service.in' => 'الخدمة غير صحيحة.',
+                'items.*.service.array' => 'الخدمة غير صحيحة.',
+                'items.*.service.min' => 'الخدمة مطلوبة لكل قطعة.',
+                'items.*.service.*.required' => 'الخدمة مطلوبة لكل قطعة.',
+                'items.*.service.*.in' => 'الخدمة غير صحيحة.',
                 'items.*.type.required' => 'نوع القطعة مطلوب.',
+                'items.*.type.string' => 'نوع القطعة غير صحيح.',
+                'items.*.type.max' => 'نوع القطعة طويل جداً.',
+                'items.*.color.string' => 'اللون غير صحيح.',
+                'items.*.color.max' => 'اللون طويل جداً.',
+                'items.*.dimensions.string' => 'المقاس غير صحيح.',
+                'items.*.dimensions.max' => 'المقاس طويل جداً.',
                 'items.*.quantity.required' => 'العدد مطلوب.',
-                'items.*.quantity.min' => 'العدد يجب أن يكون 1 على الأقل.',
+                'items.*.quantity.numeric' => 'العدد يجب أن يكون رقماً.',
+                'items.*.quantity.gt' => 'العدد يجب أن يكون أكبر من صفر.',
+                'items.*.quantity.max' => 'العدد كبير جداً.',
                 'items.*.unit_price.required' => 'السعر مطلوب.',
+                'items.*.unit_price.numeric' => 'السعر يجب أن يكون رقماً.',
                 'items.*.unit_price.min' => 'السعر يجب أن يكون موجب.',
+                'items.*.unit_price.max' => 'السعر كبير جداً.',
+                'client_id.integer' => 'العميل غير موجود.',
                 'client_id.exists' => 'العميل غير موجود.',
+                'client_name.string' => 'اسم العميل غير صحيح.',
+                'client_name.max' => 'اسم العميل طويل جداً.',
+                'client_phone.string' => 'رقم الهاتف غير صحيح.',
+                'client_phone.max' => 'رقم الهاتف طويل جداً.',
                 'received_at.required' => 'تاريخ الاستلام مطلوب.',
                 'received_at.date' => 'تاريخ الاستلام يجب أن يكون صحيح.',
+                'notes.string' => 'الملاحظات غير صحيحة.',
+                'notes.max' => 'الملاحظات طويلة جداً.',
+                'payment_status.required' => 'حالة الدفع مطلوبة.',
+                'payment_status.in' => 'حالة الدفع غير صحيحة.',
+                'delivery_required.required' => 'الرجاء تحديد خيار التوصيل.',
+                'delivery_required.boolean' => 'خيار التوصيل غير صحيح.',
+                'delivery_address.string' => 'عنوان التوصيل غير صحيح.',
                 'delivery_address.required_if' => 'عنوان التوصيل مطلوب عندما يختار العميل التوصيل.',
                 'delivery_address.max' => 'عنوان التوصيل طويل جداً.',
             ]);
@@ -362,8 +388,8 @@ class OrderController extends Controller
             'delivered' => 'تم التسليم',
         ];
 
-        $phone = preg_replace('/\D/', '', (string) $order->client->phone);
-        if ($phone === '') {
+        $phone = $order->client->whatsappNumber();
+        if ($phone === null) {
             return back()->withErrors([
                 'whatsapp' => 'لا يمكن الإرسال عبر واتساب: لا يوجد رقم هاتف لهذا العميل.',
             ]);
