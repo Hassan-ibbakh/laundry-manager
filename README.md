@@ -1,6 +1,6 @@
 # Laundry Manager
 
-Application Laravel 12 pour la gestion d'une blanchisserie, avec administration, connexion des blanchisseries, prise de commandes, suivi par QR/track, génération de PDF et envoi WhatsApp.
+Application Laravel 12 (« Nadif ») pour la gestion de blanchisseries au Maroc, avec administration, connexion des blanchisseries, prise de commandes, suivi public par lien, génération de PDF / tickets et envoi WhatsApp. L'interface des blanchisseries est en arabe (RTL), les montants en DH.
 
 ## Description
 
@@ -10,7 +10,8 @@ Ce projet est une plateforme de gestion pour une laverie :
 - authentification des blanchisseries
 - gestion des clients et des commandes
 - mise à jour du statut de commande (`received`, `cleaning`, `ready`, `delivered`)
-- génération d'une facture / bon de commande PDF
+- suivi du paiement (`paid` / `unpaid`) et de la livraison (avec adresse)
+- génération d'un bon de commande PDF (A4) et d'un ticket thermique (80 mm)
 - suivi public des commandes via un `tracking_token`
 - partage de la commande par WhatsApp
 
@@ -19,9 +20,8 @@ Ce projet est une plateforme de gestion pour une laverie :
 - PHP 8.2+ et Laravel 12
 - Blade / Laravel MVC
 - Vite + Tailwind CSS
-- Livewire
-- Barryvdh DOMPDF pour PDF
-- MySQL / SQLite / base de données relationnelle
+- TCPDF pour les PDF (police DejaVu Sans, support de l'arabe RTL)
+- MySQL ou SQLite
 
 ## Fonctionnalités principales
 
@@ -38,17 +38,20 @@ Ce projet est une plateforme de gestion pour une laverie :
 
 ### Gestion des clients
 
-- chaque blanchisserie peut créer des clients
-- les clients sont liés à une blanchisserie
-- recherche et listing côté blanchisserie
+- chaque blanchisserie peut créer, modifier et supprimer ses clients
+- un client a un nom **ou** un téléphone (au moins l'un des deux), plus e-mail et adresse optionnels
+- le téléphone est unique par blanchisserie
+- un client lié à des commandes ne peut pas être supprimé
+- recherche / autocomplétion côté blanchisserie
 
 ### Gestion des commandes
 
-- création de commande avec client existant ou nouveau client
-- types de services supportés : `غسيل`, `كي`, `غسيل+كي`
-- suivi du nombre de pièces, couleur des pièces, prix, date de réception
-- génération automatique de `order_number` et `tracking_token`
-- la commande est liée à une blanchisserie et à un client
+- création de commande en deux étapes (panier d'articles, puis client et validation)
+- client existant, ou nouveau client créé automatiquement à partir du nom ou du téléphone
+- chaque article peut combiner plusieurs services : `تصبين`, `مصلوح`, `صباغة`, `أفرشة`, `توصيل`
+- par article : type, couleur, dimensions (H×L), quantité, prix unitaire
+- les tapis (`أفرشة`) sont facturés au mètre (pas de 0,5 m) ; les autres services à la pièce (quantité entière)
+- génération automatique de `order_number` (`ORD-AAAA-00001`) et `tracking_token`
 
 ### Suivi public
 
@@ -57,15 +60,16 @@ Ce projet est une plateforme de gestion pour une laverie :
 
 ### PDF et WhatsApp
 
-- génération de PDF via `OrderController::pdf()` et la vue `resources/views/pdf/order.blade.php`
-- partage de l’état de commande et du lien de suivi via WhatsApp
+- PDF A4 via `OrderController::pdf()` (vue `resources/views/laundry/orders/pdf.blade.php`)
+- ticket 80 mm via `OrderController::ticket()` (vue `resources/views/laundry/orders/ticket.blade.php`)
+- partage de l’état de commande et du lien de suivi via WhatsApp (uniquement si le client a un numéro de téléphone)
 
 ## Structure du projet
 
 - `app/Http/Controllers/Admin/` : contrôleurs d'administration
 - `app/Http/Controllers/Laundry/` : contrôleurs pour les blanchisseries
 - `app/Http/Controllers/TrackingController.php` : page de suivi public
-- `app/Models/` : modèles Eloquent (`Laundry`, `Client`, `Order`, `Admin`, `User`)
+- `app/Models/` : modèles Eloquent (`Laundry`, `Client`, `Order`, `OrderItem`, `Admin`)
 - `database/migrations/` : schéma des tables
 - `resources/views/` : vues Blade
 - `routes/web.php` : routes principales
@@ -80,11 +84,13 @@ Ce projet est une plateforme de gestion pour une laverie :
 - `laundry/dashboard` : tableau de bord blanchisserie (`resources/views/laundry/dashboard.blade.php`)
 - `laundry/clients` : liste des clients (`resources/views/laundry/clients/index.blade.php`)
 - `laundry/clients/create` : création de client (`resources/views/laundry/clients/create.blade.php`)
+- `laundry/clients/{id}/edit` : modification de client (`resources/views/laundry/clients/edit.blade.php`)
 - `laundry/orders` : liste des commandes (`resources/views/laundry/orders/index.blade.php`)
 - `laundry/orders/create` : création de commande (`resources/views/laundry/orders/create.blade.php`)
 - `laundry/orders/{id}` : détail de commande (`resources/views/laundry/orders/show.blade.php`)
+- `laundry/orders/{id}/pdf` et `laundry/orders/{id}/ticket` : PDF A4 et ticket 80 mm
 - `suivi/{tracking_token}` : suivi public de la commande (`resources/views/tracking/show.blade.php`)
-- `pdf/order` : rendu PDF de la commande (`resources/views/pdf/order.blade.php`)
+- `suivi/{tracking_token}/pdf` : PDF public de la commande
 
 ## Installation
 
@@ -128,11 +134,14 @@ php artisan key:generate
 - `DB_CONNECTION=mysql` ou `sqlite`
 - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
 
-6. Lancer les migrations
+6. Lancer les migrations et créer le compte admin
 
 ```bash
 php artisan migrate
+php artisan db:seed
 ```
+
+Le seeder crée l'admin à partir de `ADMIN_EMAIL` et `ADMIN_PASSWORD` (obligatoires en production).
 
 7. Compiler les assets
 

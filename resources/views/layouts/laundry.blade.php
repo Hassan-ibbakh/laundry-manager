@@ -72,6 +72,9 @@
             @if(session('success'))
                 <div class="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">✓</span>{{ session('success') }}</div>
             @endif
+            @if($errors->has('whatsapp'))
+                <div class="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{{ $errors->first('whatsapp') }}</div>
+            @endif
             @yield('content')
         </main>
     </div>

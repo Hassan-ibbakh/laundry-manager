@@ -362,15 +362,23 @@ class OrderController extends Controller
             'delivered' => 'تم التسليم',
         ];
 
+        $phone = preg_replace('/\D/', '', (string) $order->client->phone);
+        if ($phone === '') {
+            return back()->withErrors([
+                'whatsapp' => 'لا يمكن الإرسال عبر واتساب: لا يوجد رقم هاتف لهذا العميل.',
+            ]);
+        }
+
+        $clientLabel = $order->client->name ?: $order->client->phone;
+
         $message = "*LaundryOS* - Suivi de commande\n\n"
-            . "Client : {$order->client->name}\n"
+            . "Client : {$clientLabel}\n"
             . "Commande : {$order->order_number}\n"
             . "Statut : {$statusLabels[$order->status]}\n"
             . "Prix total : {$order->price} DH\n"
             . "Date : " . date('d/m/Y', strtotime((string) $order->received_at)) . "\n\n"
             . "Suivez votre commande :\n{$trackingUrl}";
 
-        $phone = preg_replace('/\D/', '', $order->client->phone);
         $url = 'https://wa.me/'.$phone.'?text='.urlencode($message);
 
         return redirect($url);

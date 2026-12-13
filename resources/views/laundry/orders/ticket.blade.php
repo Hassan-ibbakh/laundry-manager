@@ -37,7 +37,7 @@
 
     <table class="meta">
         <tr><td class="label">رقم الطلب</td><td class="value">{{ $order->order_number }}</td></tr>
-        <tr><td class="label">العميل</td><td class="value">{{ $order->client->name }}</td></tr>
+        <tr><td class="label">العميل</td><td class="value">{{ $order->client->name ?: '-' }}</td></tr>
         <tr><td class="label">الهاتف</td><td class="value" dir="ltr">{{ $order->client->phone ?: '-' }}</td></tr>
         <tr><td class="label">التاريخ</td><td class="value">{{ $order->received_at->format('Y-m-d') }}</td></tr>
         <tr><td class="label">الحالة</td><td class="status">{{ ['received' => 'تم الاستلام', 'cleaning' => 'قيد المعالجة', 'ready' => 'جاهز للاستلام', 'delivered' => 'تم التسليم'][$order->status] ?? $order->status }}</td></tr>

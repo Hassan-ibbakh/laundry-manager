@@ -25,19 +25,31 @@
                 <th class="px-6 py-3 text-right">الاسم</th>
                 <th class="px-6 py-3 text-right">الهاتف</th>
                 <th class="px-6 py-3 text-right">تاريخ الإضافة</th>
+                <th class="px-6 py-3 text-right">إجراءات</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
             @forelse($clients as $client)
             <tr class="hover:bg-gray-50">
-                <td class="px-6 py-4 text-gray-400">{{ $loop->iteration }}</td>
-                <td class="px-6 py-4 font-medium">{{ $client->name }}</td>
-                <td class="px-6 py-4">{{ $client->phone }}</td>
+                <td class="px-6 py-4 text-gray-400">{{ $clients->firstItem() + $loop->index }}</td>
+                <td class="px-6 py-4 font-medium">{{ $client->name ?: '-' }}</td>
+                <td class="px-6 py-4" dir="ltr">{{ $client->phone ?: '-' }}</td>
                 <td class="px-6 py-4 text-gray-400 text-xs">{{ $client->created_at->format('Y/m/d') }}</td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('laundry.clients.edit', $client->id) }}" class="text-blue-600 hover:underline text-xs font-bold">تعديل</a>
+                        <form method="POST" action="{{ route('laundry.clients.destroy', $client->id) }}"
+                              onsubmit="return confirm('هل تريد حذف هذا العميل؟');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-red-600 hover:underline text-xs font-bold">حذف</button>
+                        </form>
+                    </div>
+                </td>
             </tr>
             @empty
             <tr>
-                <td colspan="4" class="px-6 py-8 text-center text-gray-400">لا يوجد عملاء بعد</td>
+                <td colspan="5" class="px-6 py-8 text-center text-gray-400">لا يوجد عملاء بعد</td>
             </tr>
             @endforelse
         </tbody>

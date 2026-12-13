@@ -32,7 +32,11 @@ class DashboardController extends Controller
         $totalRevenue = $dailyOrders->sum('price');
         $paidRevenue = $dailyOrders->where('payment_status', 'paid')->sum('price');
         $unpaidRevenue = $totalRevenue - $paidRevenue;
-        $totalPieces = $dailyOrders->sum(fn (Order $order) => $order->items->sum('quantity'));
+        // Les tapis (أفرشة) sont comptés en mètres : on ne les additionne pas aux pièces.
+        $isCarpet = fn ($item) => str_contains((string) $item->service, 'أفرشة');
+        $dailyItems = $dailyOrders->flatMap->items;
+        $totalPieces = (int) $dailyItems->reject($isCarpet)->sum('quantity');
+        $totalMeters = (float) $dailyItems->filter($isCarpet)->sum('quantity');
 
         $statuses = [
             'received' => ['label' => 'تم الاستلام', 'count' => $dailyOrders->where('status', 'received')->count(), 'color' => 'bg-amber-500'],
@@ -63,6 +67,7 @@ class DashboardController extends Controller
             'paidRevenue',
             'unpaidRevenue',
             'totalPieces',
+            'totalMeters',
             'statuses',
             'recentClients',
             'globalStats',

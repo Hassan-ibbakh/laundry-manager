@@ -36,7 +36,7 @@
     @endphp
 
     <table class="summary">
-        <tr><td class="label">العميل</td><td class="value">{{ $order->client->name }}</td><td class="label">الهاتف</td><td class="value">{{ $order->client->phone }}</td></tr>
+        <tr><td class="label">العميل</td><td class="value">{{ $order->client->name ?: '-' }}</td><td class="label">الهاتف</td><td class="value">{{ $order->client->phone ?: '-' }}</td></tr>
         <tr><td class="label">الحالة</td><td class="value status">{{ $statusLabels[$order->status] ?? $order->status }}</td><td class="label">تاريخ الاستلام</td><td class="value">{{ $order->received_at->format('Y-m-d') }}</td></tr>
     </table>
 

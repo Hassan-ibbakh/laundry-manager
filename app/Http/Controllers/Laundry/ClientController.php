@@ -21,23 +21,40 @@ class ClientController extends Controller
         return view('laundry.clients.create');
     }
 
+    /**
+     * Règles communes : le nom ou le téléphone suffit (comme lors de la
+     * création d'une commande), le téléphone reste unique par blanchisserie.
+     */
+    private function rules(?int $ignoreId = null): array
+    {
+        $unique = Rule::unique('clients', 'phone')
+            ->where(fn ($query) => $query->where('laundry_id', auth('laundry')->id()));
+
+        if ($ignoreId) {
+            $unique->ignore($ignoreId);
+        }
+
+        return [
+            'name'    => 'nullable|required_without:phone|string|max:255',
+            'phone'   => ['nullable', 'required_without:name', 'string', 'max:20', $unique],
+            'email'   => 'nullable|email|max:255',
+            'address' => 'nullable|string|max:255',
+        ];
+    }
+
+    private function messages(): array
+    {
+        return [
+            'name.required_without'  => 'الرجاء إدخال اسم العميل أو رقم الهاتف.',
+            'phone.required_without' => 'الرجاء إدخال اسم العميل أو رقم الهاتف.',
+            'phone.unique'           => 'هذا الهاتف موجود بالفعل.',
+        ];
+    }
+
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name'  => 'required|string|max:255',
-            'phone' => [
-                'required',
-                'string',
-                'max:20',
-                Rule::unique('clients')->where(function ($query) {
-                    return $query->where('laundry_id', auth('laundry')->id());
-                }),
-            ],
-            'email' => 'nullable|email|max:255',
-            'address' => 'nullable|string|max:255',
-        ], [
-            'phone.unique' => 'هذا الهاتف موجود بالفعل.',
-        ]);
+        $data = $request->validate($this->rules(), $this->messages());
+        $data['name'] = $data['name'] ?? '';
 
         Client::create([
             ...$data,
@@ -58,19 +75,8 @@ class ClientController extends Controller
     {
         $client = Client::where('laundry_id', auth('laundry')->id())->findOrFail($id);
 
-        $data = $request->validate([
-            'name'  => 'required|string|max:255',
-            'phone' => [
-                'required',
-                'string',
-                'max:20',
-                Rule::unique('clients', 'phone')
-                    ->ignore($client->id)
-                    ->where(fn ($query) => $query->where('laundry_id', auth('laundry')->id())),
-            ],
-            'email' => 'nullable|email|max:255',
-            'address' => 'nullable|string|max:255',
-        ]);
+        $data = $request->validate($this->rules($client->id), $this->messages());
+        $data['name'] = $data['name'] ?? '';
 
         $client->update($data);
 

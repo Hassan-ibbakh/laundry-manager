@@ -53,7 +53,7 @@ class LaundryController extends Controller
             'name.required' => 'Le nom de la blanchisserie est requis',
             'email.required' => 'L\'email est requis',
             'email.unique' => 'Cet email est déjà utilisé',
-            'password.min' => 'Le mot de passe doit contenir au moins 6 caractères',
+            'password.min' => 'Le mot de passe doit contenir au moins 10 caractères',
         ]);
 
         $data['password'] = Hash::make($data['password']);

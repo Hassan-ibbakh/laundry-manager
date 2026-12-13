@@ -42,11 +42,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6 text-sm mb-6">
             <div>
                 <p class="text-gray-400 text-xs mb-1">العميل</p>
-                <p class="font-medium text-gray-900">{{ $order->client->name }}</p>
+                <p class="font-medium text-gray-900">{{ $order->client->name ?: '-' }}</p>
             </div>
             <div>
                 <p class="text-gray-400 text-xs mb-1">الهاتف</p>
-                <p class="font-medium text-gray-900" dir="ltr">{{ $order->client->phone }}</p>
+                <p class="font-medium text-gray-900" dir="ltr">{{ $order->client->phone ?: '-' }}</p>
             </div>
             <div>
                 <p class="text-gray-400 text-xs mb-1">المبلغ الإجمالي</p>
@@ -123,11 +123,19 @@
                 <i data-lucide="download" class="w-4 h-4 text-red-600"></i>
                 تحميل PDF
             </a>
+            @if($order->client->phone)
             <a href="{{ route('laundry.orders.whatsapp', $order->id) }}" target="_blank"
                class="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50 hover:border-gray-300 transition-colors">
                 <i data-lucide="message-circle" class="w-4 h-4 text-green-600"></i>
                 إرسال واتساب
             </a>
+            @else
+            <span title="لا يوجد رقم هاتف لهذا العميل"
+                  class="inline-flex items-center gap-2 bg-gray-50 border border-gray-200 text-gray-400 px-4 py-2.5 rounded-lg text-sm font-medium cursor-not-allowed">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                واتساب (بدون رقم هاتف)
+            </span>
+            @endif
             <a href="{{ route('tracking.show', $order->tracking_token) }}" target="_blank"
                class="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50 hover:border-gray-300 transition-colors">
                 <i data-lucide="link" class="w-4 h-4 text-blue-600"></i>
