@@ -246,7 +246,139 @@ class LaundryWorkflowTest extends TestCase
         }
     }
 
+    public function test_whatsapp_message_is_arabic_and_signed_by_the_laundry(): void
+    {
+        $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Ali', 'phone' => '0633220047']);
+        $order = $this->makeOrder($client, [['service' => 'تصبين', 'quantity' => 1]]);
+
+        $location = $this->actingAsLaundry()->get(route('laundry.orders.whatsapp', $order->id))->headers->get('Location');
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+
+        $this->assertStringContainsString('*Pressing Test*', $query['text']);
+        $this->assertStringContainsString('الحالة: تم الاستلام', $query['text']);
+        $this->assertStringContainsString('المبلغ الإجمالي: 100.00 درهم', $query['text']);
+        $this->assertStringNotContainsString('LaundryOS', $query['text']);
+    }
+
+    public function test_order_page_loads_icon_library(): void
+    {
+        $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Ali', 'phone' => '0633220047']);
+        $order = $this->makeOrder($client, [['service' => 'تصبين', 'quantity' => 1]]);
+
+        $this->actingAsLaundry()
+            ->get(route('laundry.orders.show', $order->id))
+            ->assertOk()
+            ->assertSee('lucide@1.91.0', false)
+            ->assertSee('lucide.createIcons()', false);
+    }
+
+    public function test_order_list_filters_and_shows_reception_date(): void
+    {
+        $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Ali', 'phone' => '0633220047']);
+        $old = $this->makeOrder($client, [['service' => 'تصبين', 'quantity' => 1]]);
+        $old->update(['received_at' => '2026-01-10']);
+        $today = $this->makeOrder($client, [['service' => 'تصبين', 'quantity' => 1]]);
+
+        $this->actingAsLaundry()
+            ->get(route('laundry.orders.index', ['date' => '2026-01-10']))
+            ->assertOk()
+            ->assertSee($old->order_number)
+            ->assertDontSee($today->order_number)
+            ->assertSee('10/01/2026');
+    }
+
+    public function test_pdf_and_ticket_are_generated(): void
+    {
+        $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Ali', 'phone' => '0633220047']);
+        $order = $this->makeOrder($client, [['service' => 'أفرشة', 'quantity' => 2.5]]);
+
+        $this->actingAsLaundry()->get(route('laundry.orders.pdf', $order->id))
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->actingAsLaundry()->get(route('laundry.orders.ticket', $order->id))
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get(route('tracking.pdf', $order->tracking_token))
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    // ─── Suivi public ────────────────────────────────────────
+
+    public function test_tracking_page_shows_readable_quantities_date_and_price(): void
+    {
+        $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Ali', 'phone' => '0633220047']);
+        $order = $this->makeOrder($client, [
+            ['service' => 'تصبين', 'quantity' => 3],
+            ['service' => 'أفرشة', 'quantity' => 4.5],
+        ]);
+        $order->update(['received_at' => '2026-12-13', 'price' => 1350]);
+
+        $this->get(route('tracking.show', $order->tracking_token))
+            ->assertOk()
+            ->assertSee('3 قطع · 4.5 متر')
+            ->assertSee('13/12/2026')
+            ->assertDontSee('2026-12-13 00:00:00')
+            ->assertSee('1,350.00 د.م')
+            ->assertSee('content="30"', false);
+    }
+
+    // ─── Compte désactivé ────────────────────────────────────
+
+    public function test_deactivated_laundry_is_logged_out_immediately(): void
+    {
+        $this->actingAsLaundry()->get(route('laundry.dashboard'))->assertOk();
+
+        $this->laundry->update(['is_active' => false]);
+
+        $this->actingAsLaundry($this->laundry->fresh())
+            ->get(route('laundry.dashboard'))
+            ->assertRedirect(route('laundry.login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest('laundry');
+    }
+
     // ─── Admin ───────────────────────────────────────────────
+
+    private function admin(): Admin
+    {
+        return Admin::create(['name' => 'Admin', 'email' => 'admin2@test.local', 'password' => Hash::make('secret-password')]);
+    }
+
+    public function test_admin_cannot_delete_a_laundry_that_has_orders(): void
+    {
+        $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Ali', 'phone' => '0633220047']);
+        $this->makeOrder($client, [['service' => 'تصبين', 'quantity' => 1]]);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->delete(route('admin.laundries.destroy', $this->laundry->id))
+            ->assertRedirect(route('admin.laundries.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('laundries', ['id' => $this->laundry->id]);
+        $this->assertDatabaseCount('orders', 1);
+    }
+
+    public function test_admin_can_delete_a_laundry_without_orders(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->delete(route('admin.laundries.destroy', $this->laundry->id))
+            ->assertRedirect(route('admin.laundries.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('laundries', ['id' => $this->laundry->id]);
+    }
+
+    public function test_admin_list_disables_delete_for_laundries_with_orders(): void
+    {
+        $client = Client::create(['laundry_id' => $this->laundry->id, 'name' => 'Ali', 'phone' => '0633220047']);
+        $this->makeOrder($client, [['service' => 'تصبين', 'quantity' => 1]]);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->get(route('admin.laundries.index'))
+            ->assertOk()
+            ->assertSee('لا يمكن حذف مغسلة لديها طلبات')
+            ->assertDontSee('action="' . route('admin.laundries.destroy', $this->laundry->id) . '"', false);
+    }
+
 
     public function test_admin_sees_correct_password_length_message(): void
     {

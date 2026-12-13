@@ -23,7 +23,8 @@ class DashboardController extends Controller
             : Carbon::today()->toDateString();
 
         $dailyOrders = Order::where('laundry_id', $laundryId)
-            ->whereDate('received_at', $selectedDate)
+            // Intervalle plutôt que whereDate : permet d'utiliser l'index (laundry_id, received_at).
+            ->whereBetween('received_at', [$selectedDate, $selectedDate . ' 23:59:59'])
             ->with(['client', 'items'])
             ->latest()
             ->get();
@@ -33,16 +34,14 @@ class DashboardController extends Controller
         $paidRevenue = $dailyOrders->where('payment_status', 'paid')->sum('price');
         $unpaidRevenue = $totalRevenue - $paidRevenue;
         // Les tapis (أفرشة) sont comptés en mètres : on ne les additionne pas aux pièces.
-        $isCarpet = fn ($item) => str_contains((string) $item->service, 'أفرشة');
-        $dailyItems = $dailyOrders->flatMap->items;
-        $totalPieces = (int) $dailyItems->reject($isCarpet)->sum('quantity');
-        $totalMeters = (float) $dailyItems->filter($isCarpet)->sum('quantity');
+        $totalPieces = $dailyOrders->sum(fn (Order $order) => $order->piecesCount());
+        $totalMeters = (float) $dailyOrders->sum(fn (Order $order) => $order->carpetMeters());
 
         $statuses = [
-            'received' => ['label' => 'تم الاستلام', 'count' => $dailyOrders->where('status', 'received')->count(), 'color' => 'bg-amber-500'],
-            'cleaning' => ['label' => 'قيد الغسيل', 'count' => $dailyOrders->where('status', 'cleaning')->count(), 'color' => 'bg-blue-500'],
-            'ready' => ['label' => 'جاهز للاستلام', 'count' => $dailyOrders->where('status', 'ready')->count(), 'color' => 'bg-emerald-500'],
-            'delivered' => ['label' => 'تم التسليم', 'count' => $dailyOrders->where('status', 'delivered')->count(), 'color' => 'bg-slate-500'],
+            'received' => ['label' => Order::STATUS_LABELS['received'], 'count' => $dailyOrders->where('status', 'received')->count(), 'color' => 'bg-amber-500'],
+            'cleaning' => ['label' => Order::STATUS_LABELS['cleaning'], 'count' => $dailyOrders->where('status', 'cleaning')->count(), 'color' => 'bg-blue-500'],
+            'ready' => ['label' => Order::STATUS_LABELS['ready'], 'count' => $dailyOrders->where('status', 'ready')->count(), 'color' => 'bg-emerald-500'],
+            'delivered' => ['label' => Order::STATUS_LABELS['delivered'], 'count' => $dailyOrders->where('status', 'delivered')->count(), 'color' => 'bg-slate-500'],
         ];
 
         foreach ($statuses as $key => $status) {

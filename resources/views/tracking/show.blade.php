@@ -8,12 +8,12 @@
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
-    <meta http-equiv="refresh" content="10">
+    <meta http-equiv="refresh" content="30">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
     <style>
         body { font-family: 'Cairo', sans-serif; }
     </style>
@@ -21,12 +21,7 @@
 <body class="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-start sm:items-center justify-center p-4 py-10 sm:py-4">
 
     @php
-        $labels = [
-            'received'  => 'تم الاستلام',
-            'cleaning'  => 'قيد الغسيل',
-            'ready'     => 'جاهز للاستلام',
-            'delivered' => 'تم التسليم',
-        ];
+        $labels = \App\Models\Order::STATUS_LABELS;
         $icons = [
             'received'  => 'clipboard-list',
             'cleaning'  => 'droplets',
@@ -106,15 +101,15 @@
                         <span class="text-gray-400">الخدمة</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-gray-700">{{ $order->items->sum('quantity') }}</span>
-                        <span class="text-gray-400">عدد القطع</span>
+                        <span class="text-gray-700">{{ $order->quantitySummary() }}</span>
+                        <span class="text-gray-400">الكمية</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-gray-700">{{ $order->received_at }}</span>
+                        <span class="text-gray-700">{{ $order->received_at?->format('d/m/Y') }}</span>
                         <span class="text-gray-400">تاريخ الاستلام</span>
                     </div>
                     <div class="flex justify-between items-center pt-3 border-t border-gray-200">
-                        <span class="font-black text-blue-600 text-lg">{{ $order->price }} د.م</span>
+                        <span class="font-black text-blue-600 text-lg">{{ number_format((float) $order->price, 2) }} د.م</span>
                         <span class="text-gray-400">المبلغ الإجمالي</span>
                     </div>
                 </div>
@@ -158,7 +153,7 @@
 
         <p class="text-center text-xs text-gray-400 mt-5 flex items-center justify-center gap-1.5">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            الصفحة تتحدث تلقائياً كل 10 ثوان
+            الصفحة تتحدث تلقائياً كل 30 ثانية
         </p>
     </div>
 

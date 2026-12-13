@@ -20,8 +20,16 @@ class OrderItem extends Model
         'total_price',
     ];
 
+    public const CARPET_SERVICE = 'أفرشة';
+
     public function order()
     {
         return $this->belongsTo(Order::class);
+    }
+
+    /** Les tapis (أفرشة) sont facturés et comptés au mètre, pas à la pièce. */
+    public function isCarpet(): bool
+    {
+        return str_contains((string) $this->service, self::CARPET_SERVICE);
     }
 }

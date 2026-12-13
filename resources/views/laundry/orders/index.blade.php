@@ -26,15 +26,14 @@
         <label class="block text-xs text-gray-500 mb-1">الحالة</label>
         <select name="status" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="">الكل</option>
-            <option value="received"  {{ request('status') == 'received'  ? 'selected' : '' }}>تم الاستلام</option>
-            <option value="cleaning"  {{ request('status') == 'cleaning'  ? 'selected' : '' }}>قيد الغسيل</option>
-            <option value="ready"     {{ request('status') == 'ready'     ? 'selected' : '' }}>جاهز</option>
-            <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>تم التسليم</option>
+            @foreach(\App\Models\Order::STATUS_LABELS as $value => $label)
+                <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
+            @endforeach
         </select>
     </div>
 
     <div class="w-48">
-        <label class="block text-xs text-gray-500 mb-1">تاريخ الطلب</label>
+        <label class="block text-xs text-gray-500 mb-1">تاريخ الاستلام</label>
         <input type="date" name="date" value="{{ request('date') }}"
                class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
     </div>
@@ -60,7 +59,7 @@
                     <th class="px-4 py-3 text-right">رقم الطلب</th>
                     <th class="px-4 py-3 text-right">العميل</th>
                     <th class="px-4 py-3 text-right">الحالة</th>
-                    <th class="px-4 py-3 text-right">التاريخ</th>
+                    <th class="px-4 py-3 text-right">تاريخ الاستلام</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -81,19 +80,13 @@
                                 'ready'     => 'bg-green-100 text-green-700',
                                 'delivered' => 'bg-gray-100 text-gray-700',
                             ];
-                            $labels = [
-                                'received'  => 'تم الاستلام',
-                                'cleaning'  => 'قيد الغسيل',
-                                'ready'     => 'جاهز',
-                                'delivered' => 'تم التسليم',
-                            ];
                         @endphp
                         <span class="px-2 py-1 rounded-full text-xs font-medium {{ $colors[$order->status] ?? 'bg-gray-100 text-gray-700' }}">
-                            {{ $labels[$order->status] ?? $order->status }}
+                            {{ $order->statusLabel() }}
                         </span>
                     </td>
                     <td class="px-4 py-3 text-gray-600 text-xs">
-                        {{ $order->created_at->format('d/m/Y') }}
+                        {{ $order->received_at?->format('d/m/Y') }}
                     </td>
                 </tr>
                 @empty

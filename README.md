@@ -35,6 +35,8 @@ Ce projet est une plateforme de gestion pour une laverie :
 
 - pages d'administration pour créer, afficher, modifier et supprimer les blanchisseries
 - chaque blanchisserie possède une adresse e-mail, un téléphone, un mot de passe et un statut actif
+- une blanchisserie qui a des commandes ne peut pas être supprimée, seulement désactivée (l'historique est conservé)
+- une blanchisserie désactivée est déconnectée immédiatement, même si sa session est encore ouverte
 
 ### Gestion des clients
 

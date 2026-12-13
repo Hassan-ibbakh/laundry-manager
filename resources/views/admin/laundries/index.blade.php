@@ -80,6 +80,9 @@
                                     ✏️ تعديل
                                 </a>
                                 <span class="text-gray-300">|</span>
+                                @if($laundry->orders_count > 0)
+                                    <span class="text-gray-400 text-sm font-medium cursor-not-allowed" title="لا يمكن حذف مغسلة لديها طلبات. يمكنك تعطيلها من صفحة التعديل.">🗑️ حذف</span>
+                                @else
                                 <form method="POST" action="{{ route('admin.laundries.destroy', $laundry->id) }}"
                                       onsubmit="return confirm('هل أنت متأكد أنك تريد حذف هذه المغسلة؟')" 
                                       class="inline">
@@ -89,6 +92,7 @@
                                         🗑️ حذف
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

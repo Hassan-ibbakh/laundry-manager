@@ -14,7 +14,7 @@ class LaundryController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Laundry::query();
+        $query = Laundry::query()->withCount('orders');
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%')
@@ -124,6 +124,13 @@ class LaundryController extends Controller
     public function destroy($id)
     {
         $laundry = Laundry::findOrFail($id);
+
+        // On conserve l'historique : une blanchisserie qui a des commandes
+        // ne peut pas être supprimée, seulement désactivée.
+        if ($laundry->orders()->exists()) {
+            return redirect()->route('admin.laundries.index')
+                ->with('error', 'لا يمكن حذف هذه المغسلة لأنها تحتوي على طلبات مسجلة. يمكنك تعطيلها من صفحة التعديل.');
+        }
 
         // Supprimer le logo si présent
         if ($laundry->logo && Storage::disk('public')->exists('logos/' . $laundry->logo)) {

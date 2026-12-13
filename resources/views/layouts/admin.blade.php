@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'لوحة الإدارة') — LaundryOS</title>
+    <title>@yield('title', 'لوحة الإدارة') — Nadif</title>
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
@@ -42,7 +42,7 @@
     <div class="lg:pr-64">
         <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
             <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-                <div class="flex items-center gap-3 lg:hidden"><div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></div><p class="font-black text-slate-900">LaundryOS</p></div>
+                <div class="flex items-center gap-3 lg:hidden"><div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></div><p class="font-black text-slate-900">Nadif</p></div>
                 <p class="hidden text-sm font-bold text-slate-500 lg:block">إدارة منصة المغاسل</p>
                 <div class="flex items-center gap-2 sm:gap-3"><span class="hidden text-xs font-bold text-slate-400 sm:inline">{{ $admin->name ?? 'Admin' }}</span><form method="POST" action="{{ route('admin.logout') }}" class="lg:hidden">@csrf<button type="submit" aria-label="تسجيل الخروج" title="تسجيل الخروج" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></form><a href="{{ route('admin.laundries.create') }}" class="rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-700 sm:px-4 sm:text-sm">+ مغسلة جديدة</a></div>
             </div>

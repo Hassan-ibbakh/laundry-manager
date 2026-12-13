@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use TCPDF;
+use App\Support\OrderPdf;
 
 class OrderController extends Controller
 {
@@ -52,9 +52,11 @@ class OrderController extends Controller
             });
         }
 
-        // Use a range so an index on created_at can be used.
+        // Filtre sur la date de réception, comme le tableau de bord.
+        // Un intervalle (plutôt que whereDate) permet d'utiliser l'index.
         if ($request->filled('date')) {
-            $query->whereBetween('created_at', [
+            $request->validate(['date' => 'date_format:Y-m-d']);
+            $query->whereBetween('received_at', [
                 $request->date . ' 00:00:00',
                 $request->date . ' 23:59:59',
             ]);
@@ -323,20 +325,11 @@ class OrderController extends Controller
             ->with(['client', 'items', 'laundry'])
             ->findOrFail($id);
 
-        $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
-        $pdf->setRTL(true);
-        $pdf->SetCreator(config('app.name'));
-        $pdf->SetTitle('Commande ' . $order->order_number);
-        $pdf->SetMargins(12, 12, 12);
-        $pdf->SetAutoPageBreak(true, 12);
-        $pdf->AddPage();
-        $pdf->SetFont('dejavusans', '', 10);
-        $pdf->writeHTML(view('laundry.orders.pdf', compact('order'))->render(), true, false, true, false, '');
-        $contents = $pdf->Output('commande-' . $order->order_number . '.pdf', 'S');
+        $contents = OrderPdf::a4($order);
 
         return response()->streamDownload(
             fn () => print $contents,
-            'commande-' . $order->order_number . '.pdf',
+            OrderPdf::a4Filename($order),
             ['Content-Type' => 'application/pdf'],
         );
     }
@@ -347,27 +340,16 @@ class OrderController extends Controller
             ->with(['client', 'items', 'laundry'])
             ->findOrFail($id);
 
-        $pdf = new TCPDF('P', 'mm', [80, 220], true, 'UTF-8', false);
-        $pdf->setRTL(true);
-        $pdf->SetCreator(config('app.name'));
-        $pdf->SetTitle('Ticket ' . $order->order_number);
-        $pdf->SetMargins(4, 4, 4);
-        $pdf->SetAutoPageBreak(true, 4);
-        $pdf->AddPage();
-        $pdf->SetFont('dejavusans', '', 8);
-        $pdf->writeHTML(view('laundry.orders.ticket', compact('order'))->render(), true, false, true, false, '');
-        $contents = $pdf->Output('ticket-' . $order->order_number . '.pdf', 'S');
-
-        return response($contents, 200, [
+        return response(OrderPdf::ticket($order), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="ticket-' . $order->order_number . '.pdf"',
+            'Content-Disposition' => 'inline; filename="' . OrderPdf::ticketFilename($order) . '"',
         ]);
     }
 
     public function updateStatus(Request $request, int $id)
     {
         $order = Order::where('laundry_id', $this->laundryId())->findOrFail($id);
-        $request->validate(['status' => 'required|in:received,cleaning,ready,delivered']);
+        $request->validate(['status' => ['required', Rule::in(array_keys(Order::STATUS_LABELS))]]);
         $order->update(['status' => $request->status]);
 
         return back()->with('success', 'تم تحديث الحالة بنجاح.');
@@ -381,13 +363,6 @@ class OrderController extends Controller
 
         $trackingUrl = route('tracking.show', $order->tracking_token);
 
-        $statusLabels = [
-            'received'  => 'تم الاستلام',
-            'cleaning'  => 'قيد الغسيل',
-            'ready'     => 'جاهز للاستلام',
-            'delivered' => 'تم التسليم',
-        ];
-
         $phone = $order->client->whatsappNumber();
         if ($phone === null) {
             return back()->withErrors([
@@ -396,14 +371,15 @@ class OrderController extends Controller
         }
 
         $clientLabel = $order->client->name ?: $order->client->phone;
+        $laundryName = auth('laundry')->user()->name;
 
-        $message = "*LaundryOS* - Suivi de commande\n\n"
-            . "Client : {$clientLabel}\n"
-            . "Commande : {$order->order_number}\n"
-            . "Statut : {$statusLabels[$order->status]}\n"
-            . "Prix total : {$order->price} DH\n"
-            . "Date : " . date('d/m/Y', strtotime((string) $order->received_at)) . "\n\n"
-            . "Suivez votre commande :\n{$trackingUrl}";
+        $message = "*{$laundryName}* - تتبع الطلب\n\n"
+            . "العميل: {$clientLabel}\n"
+            . "رقم الطلب: {$order->order_number}\n"
+            . "الحالة: {$order->statusLabel()}\n"
+            . "المبلغ الإجمالي: " . number_format((float) $order->price, 2) . " درهم\n"
+            . "تاريخ الاستلام: " . $order->received_at?->format('d/m/Y') . "\n\n"
+            . "تابع طلبك من هنا:\n{$trackingUrl}";
 
         $url = 'https://wa.me/'.$phone.'?text='.urlencode($message);
 

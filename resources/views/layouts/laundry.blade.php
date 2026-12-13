@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'لوحة المغسلة') — LaundryOS</title>
+    <title>@yield('title', 'لوحة المغسلة') — Nadif</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -59,7 +59,7 @@
                     @endif
                     <img src="{{ asset('images/logo.png') }}" alt="Nadif" class="h-8 w-auto object-contain" width="220" height="70">
                 </div>
-                <div class="hidden lg:block"><p class="text-sm font-bold text-slate-500">مرحباً، {{ $laundry->name ?? 'LaundryOS' }}</p></div>
+                <div class="hidden lg:block"><p class="text-sm font-bold text-slate-500">مرحباً، {{ $laundry->name ?? 'Nadif' }}</p></div>
                 <div class="flex items-center gap-2">
                     <form method="POST" action="{{ route('laundry.logout') }}" class="lg:hidden">@csrf<button type="submit" aria-label="تسجيل الخروج" title="تسجيل الخروج" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></form>
                     <span class="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> متصل</span>
@@ -99,5 +99,7 @@
             });
         });
     </script>
+<script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
+<script>window.lucide && lucide.createIcons();</script>
 </body>
 </html>

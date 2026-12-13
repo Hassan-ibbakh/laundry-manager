@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'مغسلة جديدة - LaundryOS')
+@section('title', 'مغسلة جديدة - Nadif')
 @section('content')
 
 <style>

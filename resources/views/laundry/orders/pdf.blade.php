@@ -32,7 +32,7 @@
     <table class="header"><tr><td class="brand"><h1>{{ $order->laundry->name }}</h1><div class="muted">فاتورة وتفاصيل الطلب</div></td><td class="order-meta"><div class="muted">رقم الطلب</div><div class="order-number">{{ $order->order_number }}</div></td></tr></table>
 
     @php
-        $statusLabels = ['received' => 'تم الاستلام', 'cleaning' => 'قيد المعالجة', 'ready' => 'جاهز للاستلام', 'delivered' => 'تم التسليم'];
+        $statusLabels = \App\Models\Order::STATUS_LABELS;
     @endphp
 
     <table class="summary">

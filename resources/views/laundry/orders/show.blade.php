@@ -3,12 +3,7 @@
 @section('content')
 
 @php
-    $labels = [
-        'received'  => 'تم الاستلام',
-        'cleaning'  => 'قيد الغسيل',
-        'ready'     => 'جاهز للاستلام',
-        'delivered' => 'تم التسليم',
-    ];
+    $labels = \App\Models\Order::STATUS_LABELS;
     $badgeDot = [
         'received'  => 'bg-amber-500',
         'cleaning'  => 'bg-blue-500',
@@ -97,10 +92,9 @@
                 <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                     <select name="status"
                         class="w-full sm:w-auto border border-gray-300 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="received"  {{ $order->status == 'received'  ? 'selected' : '' }}>تم الاستلام</option>
-                        <option value="cleaning"  {{ $order->status == 'cleaning'  ? 'selected' : '' }}>قيد الغسيل</option>
-                        <option value="ready"     {{ $order->status == 'ready'     ? 'selected' : '' }}>جاهز للاستلام</option>
-                        <option value="delivered" {{ $order->status == 'delivered' ? 'selected' : '' }}>تم التسليم</option>
+                        @foreach($labels as $value => $label)
+                            <option value="{{ $value }}" @selected($order->status === $value)>{{ $label }}</option>
+                        @endforeach
                     </select>
                     <button type="submit"
                         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">

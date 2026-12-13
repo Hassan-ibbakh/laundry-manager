@@ -37,12 +37,6 @@
                         'ready' => 'bg-green-100 text-green-700',
                         'delivered' => 'bg-gray-100 text-gray-700',
                     ];
-                    $labels = [
-                        'received' => 'تم الاستلام',
-                        'cleaning' => 'قيد الغسيل',
-                        'ready' => 'جاهز',
-                        'delivered' => 'تم التسليم',
-                    ];
                 @endphp
                 <tr class="hover:bg-blue-50/50 transition-colors">
                     <td class="px-4 py-3 font-mono text-xs font-bold text-gray-700">{{ $order->order_number }}</td>
@@ -51,7 +45,7 @@
                     <td class="px-4 py-3">{{ number_format((float) $order->price, 2) }}</td>
                     <td class="px-4 py-3">
                         <span class="px-2 py-1 rounded-full text-xs font-medium {{ $colors[$order->status] ?? 'bg-gray-100 text-gray-700' }}">
-                            {{ $labels[$order->status] ?? $order->status }}
+                            {{ $order->statusLabel() }}
                         </span>
                     </td>
                     <td class="px-4 py-3 text-gray-600 text-xs">{{ $order->created_at->format('d/m/Y') }}</td>
