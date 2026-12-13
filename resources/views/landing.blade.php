@@ -489,11 +489,11 @@
                 <h5 class="font-bold text-lg mb-6">تواصل معنا</h5>
                 <ul class="space-y-4 text-gray-400">
                     <li class="flex items-center justify-end gap-3 font-bold text-white">
-                        <span dir="ltr">+212 633 220 047</span>
+                        <span dir="ltr">+212633220047</span>
                         <i data-lucide="phone" class="w-5 h-5 text-blue-400"></i>
                     </li>
                     <li class="flex items-center justify-end gap-3">
-                        <span>Ibrahimidallal@gmail.com</span>
+                        <span>e.nadif.contact@gmail.com</span>
                         <i data-lucide="message-square" class="w-5 h-5 text-blue-400"></i>
                     </li>
                     <li class="pt-4 flex justify-end gap-4">
