@@ -29,6 +29,7 @@
         'chevron'   => '<path d="m6 9 6 6 6-6"/>',
         'facebook'  => '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
         'instagram' => '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+        'menu'      => '<path d="M4 7h16M4 12h16M4 17h16"/>',
     ];
     $icon = fn (string $name, string $class = 'i') =>
         '<svg class="' . $class . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths[$name] . '</svg>';
@@ -151,6 +152,20 @@
         .top-cta .btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
         .login-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: var(--ink-2); padding: 10px 12px; border-radius: 10px; }
         .login-link:hover { color: var(--blue); background: var(--blue-50); }
+        .menu { display: none; }
+        .menu summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line); color: var(--ink); cursor: pointer; }
+        .menu summary::-webkit-details-marker { display: none; }
+        .menu summary .i { width: 22px; height: 22px; }
+        .menu summary .i-close { display: none; }
+        .menu[open] summary { border-color: var(--blue); color: var(--blue); background: var(--blue-50); }
+        .menu[open] summary .i-open { display: none; }
+        .menu[open] summary .i-close { display: block; }
+        .menu-panel { position: absolute; inset-inline: 0; top: 100%; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 18px 30px rgb(15 23 42 / .10); padding: 8px 20px 20px; }
+        .menu-panel a { display: flex; align-items: center; min-height: 52px; font-weight: 600; font-size: 17px; color: var(--ink); border-bottom: 1px solid var(--line); }
+        .menu-panel a:last-child { border-bottom: 0; }
+        .menu-panel a:hover { color: var(--blue); }
+        .menu-panel .login { gap: 10px; color: var(--blue); }
+        .menu-panel .login .i { width: 20px; height: 20px; }
 
         /* Hero */
         .hero { position: relative; overflow: hidden; background: linear-gradient(180deg, #f3f6ff 0%, #fff 78%); }
@@ -283,7 +298,8 @@
         .foot { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: 40px; padding-block: 64px 40px; }
         .foot img { width: 128px; margin-bottom: 18px; }
         .foot h4 { color: #fff; font-size: 16px; margin-bottom: 16px; }
-        .foot li + li { margin-top: 10px; }
+        .foot li + li { margin-top: 2px; }
+        .foot ul a { display: inline-flex; align-items: center; min-height: 40px; }
         .foot a:hover { color: #fff; }
         .contact a { display: inline-flex; align-items: center; gap: 10px; }
         .contact .i { width: 18px; height: 18px; color: #7d96ff; }
@@ -304,6 +320,7 @@
         }
         @media (max-width: 960px) {
             .nav { display: none; }
+            .menu { display: block; }
             .hero .wrap { grid-template-columns: minmax(0, 1fr); }
             .shot { max-width: 680px; }
             .devices-wrap, .foot { grid-template-columns: minmax(0, 1fr); }
@@ -313,14 +330,20 @@
             body { font-size: 16px; }
             .top .wrap { height: 64px; }
             .logo img { width: 108px; }
-            .login-link span { display: none; }
-            .top-cta .btn { padding: 8px 14px; }
+            .top .wrap { gap: 12px; }
+            .top-cta { gap: 8px; }
+            .login-link { display: none; }
+            .top-cta .btn { padding: 8px 12px; }
             .problems, .compare, .features, .steps, .plans, .budgets { grid-template-columns: minmax(0, 1fr); }
             .hero .actions .btn { flex: 1 1 100%; }
             .shot .chip { position: static; margin-top: 14px; max-width: none; box-shadow: var(--shadow); }
             .plan { margin-top: 6px; }
             .float-wa { padding: 14px; } .float-wa span { display: none; }
             .final .actions, .final .actions .btn { width: 100%; }
+            .copy { padding-bottom: 96px; }
+        }
+        @media (max-width: 350px) {
+            .top-cta .btn { display: none; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
@@ -343,6 +366,16 @@
         <div class="top-cta">
             <a href="{{ route('laundry.login') }}" class="login-link" aria-label="الدخول إلى لوحة التحكم">{!! $icon('login') !!}<span>الدخول</span></a>
             <a href="{{ $waDemo }}" target="_blank" rel="noopener" class="btn btn-primary">أطلب عرض النظام</a>
+            <details class="menu">
+                <summary aria-label="القائمة">{!! $icon('menu', 'i i-open') !!}{!! $icon('x', 'i i-close') !!}</summary>
+                <nav class="menu-panel" aria-label="القائمة">
+                    <a href="#features">المميزات</a>
+                    <a href="#how">كيفاش كيخدم</a>
+                    <a href="#pricing">الأثمنة</a>
+                    <a href="#faq">أسئلة متكررة</a>
+                    <a href="{{ route('laundry.login') }}" class="login">{!! $icon('login') !!}الدخول إلى لوحة التحكم</a>
+                </nav>
+            </details>
         </div>
     </div>
 </header>
@@ -611,6 +644,16 @@
     </div>
     <div class="wrap copy">© {{ date('Y') }} Nadifexpress — جميع الحقوق محفوظة.</div>
 </footer>
+
+<script>
+    (function () {
+        var menu = document.querySelector('.menu');
+        if (!menu) return;
+        menu.addEventListener('click', function (e) { if (e.target.closest('.menu-panel a')) menu.open = false; });
+        document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.open = false; });
+    })();
+</script>
 
 <a href="{{ $wa }}" target="_blank" rel="noopener noreferrer" class="float-wa" aria-label="تواصل معنا عبر الواتساب">{!! $icon('chat') !!}<span>تواصل معنا</span></a>
 
